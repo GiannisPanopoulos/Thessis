@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bankruptcy Prediction System</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; padding: 20px; color: #333; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 30px; }
+
+        form { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        @media (max-width: 600px) { form { grid-template-columns: 1fr; } }
+
+        label { margin-bottom: 5px; font-weight: 600; font-size: 0.9em; }
+
+        input[type=number] {
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            font-size: 1em;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        input[type=number]:focus { border-color: #4CAF50; outline: none; }
+
+        .submit-btn {
+            grid-column: 1 / -1;
+            margin-top: 20px;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .submit-btn:hover { background-color: #45a049; }
+
+        /* Το Result μπήκε πάνω, οπότε του δίνουμε λίγο margin-bottom */
+        .result {
+            margin-bottom: 30px;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.5em;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .safe { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .danger { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+        .error-msg {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Bankruptcy Prediction System</h1>
+
+        {% if error %}
+            <div class="error-msg">
+                ⚠️ {{ error }}
+            </div>
+        {% endif %}
+
+        {% if prediction is not none %}
+            <div class="result {% if prediction == 1 %}danger{% else %}safe{% endif %}">
+                Prediction:
+                {% if prediction == 1 %}
+                    ⚠️ High Bankruptcy Risk (Bankrupt)
+                {% else %}
+                    ✅ Low Risk (Healthy)
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <form method="POST">
+            {% for feature in features %}
+                <div class="form-group">
+                    <label for="{{ feature }}">{{ feature }}:</label>
+                    <input type="number"
+                           step="any"
+                           name="{{ feature }}"
+                           id="{{ feature }}"
+                           required
+                           placeholder="0.0"
+                           value="{{ request.form.get(feature, '') }}">
+                </div>
+            {% endfor %}
+
+            <input type="submit" value="Predict Risk" class="submit-btn">
+        </form>
+    </div>
+</body>
+</html>
